@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simon Lighting — Business English</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1a1a1a;min-height:100vh;}
+.app{max-width:420px;margin:0 auto;background:#fff;min-height:100vh;}
+.header{background:#1A2E4A;padding:1rem 1.25rem 0.75rem;position:sticky;top:0;z-index:10;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;}
+.logo{font-size:13px;font-weight:700;color:#C9A84C;letter-spacing:1px;}
+.level-badge{font-size:11px;background:rgba(201,168,76,0.2);color:#C9A84C;border-radius:20px;padding:3px 10px;border:1px solid rgba(201,168,76,0.4);}
+.unit-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.unit-tabs::-webkit-scrollbar{display:none;}
+.unit-tab{flex-shrink:0;font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.65);cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+.unit-tab.active{background:#C9A84C;color:#1A2E4A;border-color:#C9A84C;font-weight:700;}
+.progress-wrap{height:4px;background:rgba(255,255,255,0.15);margin:0.75rem 0 0;}
+.progress-bar{height:4px;background:#C9A84C;border-radius:2px;transition:width 0.4s ease;}
+.home-pad{padding:1rem 1.25rem 2rem;}
+.unit-intro{background:#EEF4FF;border:1px solid #c3d4f0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;}
+.unit-intro-title{font-size:13px;font-weight:700;color:#1A2E4A;margin-bottom:4px;}
+.unit-intro-desc{font-size:12px;color:#4a5568;line-height:1.5;}
+.lesson-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:0.75rem;cursor:pointer;transition:all 0.15s;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+.lesson-card:hover{border-color:#1A2E4A;box-shadow:0 2px 10px rgba(26,46,74,0.1);}
+.lesson-card.done{border-color:#22c55e;background:#f0fdf4;}
+.lc-header{display:flex;align-items:center;justify-content:space-between;}
+.lc-num{width:28px;height:28px;border-radius:50%;background:#1A2E4A;color:#C9A84C;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;}
+.lc-info{flex:1;}
+.lc-title{font-size:14px;font-weight:600;color:#1A2E4A;}
+.lc-meta{font-size:11px;color:#6b7a8d;margin-top:2px;}
+.lc-badge{font-size:11px;padding:3px 10px;border-radius:20px;flex-shrink:0;margin-left:8px;}
+.lc-todo{background:#f4f6f9;color:#6b7a8d;border:1px solid #e2e8f0;}
+.lc-done{background:#dcfce7;color:#16a34a;}
+.lesson-view{display:none;padding:0 1.25rem 2rem;}
+.lesson-view.visible{display:block;}
+.lesson-header{display:flex;align-items:center;gap:10px;padding:1rem 0 0.75rem;}
+.back-btn{background:#f4f6f9;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;color:#1A2E4A;font-weight:600;white-space:nowrap;}
+.lesson-title{font-size:14px;font-weight:700;color:#1A2E4A;line-height:1.3;}
+.rule-box{background:#1A2E4A;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;}
+.rule-label{font-size:10px;font-weight:700;color:#C9A84C;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;}
+.rule-text{font-size:13px;color:#e8eef5;line-height:1.7;}
+.rule-text b{color:#C9A84C;}
+.rule-ex{font-size:12px;color:#a8c4e0;font-style:italic;margin-top:0.75rem;border-left:3px solid #C9A84C;padding-left:0.75rem;line-height:1.6;}
+.q-counter{font-size:12px;color:#6b7a8d;margin-bottom:0.75rem;font-weight:500;}
+.q-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.q-text{font-size:15px;color:#1A2E4A;line-height:1.7;margin-bottom:1rem;font-weight:500;}
+.blank{display:inline-block;min-width:90px;border-bottom:2px solid #C9A84C;color:#C9A84C;font-weight:700;text-align:center;padding:0 4px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt{border:1px solid #e2e8f0;border-radius:8px;padding:11px 10px;font-size:13px;cursor:pointer;background:#fff;color:#1A2E4A;text-align:center;transition:all 0.15s;font-family:inherit;line-height:1.3;}
+.opt:hover{border-color:#1A2E4A;background:#f4f6f9;}
+.opt.correct{background:#dcfce7;border-color:#22c55e;color:#15803d;font-weight:600;}
+.opt.wrong{background:#fee2e2;border-color:#ef4444;color:#b91c1c;}
+.opt.disabled{pointer-events:none;}
+.opt.reveal{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8;}
+.fb{border-radius:8px;padding:0.75rem 1rem;font-size:13px;line-height:1.6;margin-top:0.75rem;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;}
+.fb.bad{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;}
+.next-btn{width:100%;padding:13px;border-radius:8px;border:none;background:#1A2E4A;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:0.75rem;display:none;font-family:inherit;letter-spacing:0.3px;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:#C9A84C;color:#1A2E4A;}
+.score-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:2rem 1.25rem;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.07);}
+.score-pct{font-size:60px;font-weight:700;color:#1A2E4A;line-height:1;}
+.score-sub{font-size:13px;color:#6b7a8d;margin-top:0.25rem;}
+.score-msg{font-size:14px;color:#1A2E4A;margin-top:1rem;line-height:1.6;background:#f4f6f9;border-radius:8px;padding:0.75rem 1rem;text-align:left;}
+.score-retry{margin-top:1rem;width:100%;padding:12px;border-radius:8px;border:1px solid #e2e8f0;background:#f4f6f9;color:#1A2E4A;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600;}
+.score-home{width:100%;padding:12px;border-radius:8px;border:none;background:#1A2E4A;color:#fff;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600;margin-top:8px;}
+.score-home:hover{background:#C9A84C;color:#1A2E4A;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <span class="logo">SIMON LIGHTING — ENGLISH</span>
+      <span class="level-badge">C1 Level</span>
+    </div>
+    <div class="unit-tabs" id="unit-tabs"></div>
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+  </div>
+
+  <div id="home-view" class="home-pad">
+    <div class="unit-intro" id="unit-intro"></div>
+    <div id="lesson-list"></div>
+  </div>
+
+  <div id="lesson-view" class="lesson-view">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <span class="lesson-title" id="lv-title"></span>
+    </div>
+    <div class="rule-box" id="rule-box">
+      <div class="rule-label">Grammar Focus</div>
+      <div class="rule-text" id="rule-text"></div>
+      <div class="rule-ex" id="rule-ex"></div>
+    </div>
+    <div class="q-counter" id="q-counter"></div>
+    <div id="q-area"></div>
+  </div>
+</div>
+
+<script>
+const data = {
+  units: [
+    {
+      label: "Unit 1: Register & Grammar",
+      intro: "Formal register, passive voice, modal verbs and prepositions — the core tools for CEO-level communication with clients, boards and international partners.",
+      lessons: [
+        {
+          num:1, title:"Formal vs Informal Register",
+          meta:"Register · Tone · C1 precision",
+          rule:{
+            text:"At C1 level, register is not just about vocabulary — it is about <b>structural choices</b>. Formal English avoids contractions, uses impersonal constructions, and favours precise vocabulary over general terms.\n\n<b>Key markers of C1 formal register:</b>\n• Impersonal constructions: <i>It would appear that… / It has been decided…</i>\n• Nominalisations: <i>the reduction of costs</i> (not: <i>reducing costs</i>)\n• Passive voice for distance: <i>The matter has been escalated</i>\n• Hedging language: <i>It may be worth considering…</i>",
+            ex:"Informal: <i>We've got a problem with the French order.</i>\nFormal: <i>There appears to be a discrepancy in relation to the French consignment which may require escalation.</i>"
+          },
+          questions:[
+            {t:"Which version is most appropriate for a board-level email?",b:"___",opts:["FYI, the numbers are off this quarter.","Please be advised that the Q3 figures reflect a variance requiring further analysis.","The numbers don't look great, to be honest.","Just so you know, Q3 wasn't brilliant."],a:1,ok:"✅ Correct. 'Please be advised' and 'variance requiring further analysis' are markers of formal C1 register — impersonal, precise, and appropriately distanced.",bad:"❌ The correct answer uses an impersonal opening ('Please be advised'), a nominalisation ('variance'), and avoids contractions. This is the expected standard at board level."},
+            {t:"Choose the most formal way to say 'we need to talk about the delay':",b:"___",opts:["I'd like to flag an issue around delivery timelines.","I wanted to discuss the delay with the French client.","I think we should look at the delivery issue.","I was hoping we could address the matter of the delayed consignment at your earliest convenience."],a:3,ok:"✅ Exactly right. 'At your earliest convenience', 'address the matter of', and 'consignment' (not 'delivery') all signal high formal register appropriate for client-facing C1 communication.",bad:"❌ The strongest option is 'I was hoping we could address the matter of the delayed consignment at your earliest convenience.' — it hedges politely, uses precise vocabulary, and avoids any informality."},
+            {t:"Which uses nominalisation correctly — a key C1 feature?",b:"___",opts:["We need to reduce costs urgently.","The reduction of costs is a priority for the board.","Costs must be cut soon.","We have to work on costs."],a:1,ok:"✅ 'The reduction of costs' is a nominalisation — converting the verb 'reduce' into a noun phrase. This is characteristic of formal, written C1 English.",bad:"❌ Nominalisation means turning a verb into a noun phrase: 'reduce' → 'the reduction of'. This creates the formal distance typical of board-level communication."},
+            {t:"'The meeting was postponed due to unforeseen circumstances.' This sentence uses:",b:"___",opts:["Active voice — informal register","Passive voice — appropriate formal register","Conditional structure","Indirect question"],a:1,ok:"✅ Correct. Passive voice ('was postponed') removes the agent and creates formal distance — ideal when you want to report facts without assigning blame.",bad:"❌ 'Was postponed' is passive voice. At C1 level, passive voice is a deliberate register choice — it depersonalises the statement and is standard in formal reports."},
+            {t:"Which phrase is an example of hedging — essential in C1 formal English?",b:"___",opts:["We will definitely expand into France next year.","It may be worth considering an alternative approach to the French market.","France is our next market.","I'm sure France will work out."],a:1,ok:"✅ 'It may be worth considering' is hedging — it signals possibility without committing, which is both more accurate and more professional in high-stakes contexts.",bad:"❌ Hedging means signalling possibility without over-committing. 'It may be worth considering' is the classic C1 hedge — cautious, professional, and appropriately non-committal."},
+            {t:"Transform: 'We will deliver the order on Friday.' → formal passive:",b:"___",opts:["The order is delivering on Friday.","The order will be delivered on Friday.","The order delivers on Friday.","On Friday the order will deliver."],a:1,ok:"✅ 'Will be delivered' — future passive: will + be + past participle. This shifts focus to the order rather than the actor, which is standard in formal client communication.",bad:"❌ Future passive: will + be + past participle. 'The order will be delivered on Friday' is the correct transformation."}
+          ]
+        },
+        {
+          num:2, title:"Passive Voice — Reports & Presentations",
+          meta:"Passive voice · All tenses",
+          rule:{
+            text:"The passive voice is used extensively in business reports, board presentations, and formal communication because it focuses on <b>results</b> rather than actors.\n\n<b>Key tenses in passive:</b>\n• Present: <i>is/are + past participle</i>\n• Past: <i>was/were + past participle</i>\n• Present perfect: <i>has/have been + past participle</i>\n• Future: <i>will be + past participle</i>\n• Continuous: <i>is/are being + past participle</i>",
+            ex:"Results <b>are reviewed</b> quarterly by the board.\nThe contract <b>has been signed</b>.\nThe Nordic market entry <b>was delayed</b> by regulatory approvals.\nA new Export Manager <b>will be appointed</b> in Q3."
+          },
+          questions:[
+            {t:"The Q2 results ___ by the finance team before the board meeting.",b:"___",opts:["reviewed","were reviewed","have reviewing","are review"],a:1,ok:"✅ 'Were reviewed' — past passive (was/were + past participle). The action happened before the board meeting.",bad:"❌ Past passive: was/were + past participle. 'Were reviewed' is correct here — it refers to a completed action in the past."},
+            {t:"A revised delivery schedule ___ to all European clients this morning.",b:"___",opts:["has been sent","have been sent","was being send","is sent"],a:0,ok:"✅ 'Has been sent' — present perfect passive. This connects a past action (sending) to the present moment ('this morning' from the sender's perspective).",bad:"❌ Present perfect passive: has/have + been + past participle. 'Has been sent' (singular subject: a schedule)."},
+            {t:"The new Export Manager ___ by the end of next quarter.",b:"___",opts:["will appoint","will be appointed","is appointed","is being appointing"],a:1,ok:"✅ 'Will be appointed' — future passive. Appropriate for announcing plans without specifying who will make the appointment.",bad:"❌ Future passive: will + be + past participle. 'Will be appointed' is the correct form."},
+            {t:"Our LED product range ___ currently ___ for the Japanese market.",b:"___",opts:["is being adapted","has been adapted","was adapted","will adapt"],a:0,ok:"✅ 'Is being adapted' — present continuous passive (is/are + being + past participle). This signals an ongoing process, which 'currently' confirms.",bad:"❌ 'Currently' signals an ongoing action → present continuous passive: is/are + being + past participle → 'is being adapted'."},
+            {t:"Errors ___ during the quality inspection at the Gdańsk warehouse.",b:"___",opts:["identified","were identified","have identify","are identifying"],a:1,ok:"✅ 'Were identified' — past passive. Formal and objective — focuses on the errors, not who found them.",bad:"❌ Past passive: were + past participle. 'Were identified' focuses on the result, not the agent — standard in formal reporting."},
+            {t:"Which sentence uses passive voice to AVOID assigning blame professionally?",b:"___",opts:["Our team made errors in the shipment.","Errors were made in the shipment documentation.","We got the shipment wrong.","The shipment had errors because of us."],a:1,ok:"✅ 'Were made' removes the agent entirely. This is a deliberate professional choice — it acknowledges the error without assigning blame, which is appropriate in client-facing communication.",bad:"❌ 'Errors were made' is the professional choice — passive voice removes the agent and is the standard approach when acknowledging problems formally."}
+          ]
+        },
+        {
+          num:3, title:"Modal Verbs — CEO-Level Precision",
+          meta:"Modals · Obligation · Certainty",
+          rule:{
+            text:"At C1 level, modal verb choice is a precision tool — each signals a precise degree of <b>certainty, obligation, or politeness</b>.\n\n<b>Obligation:</b> must (internal), have to (external), should (recommendation)\n<b>Certainty:</b> will (certain), should (expected), may/might (possible), could (theoretical)\n<b>Polite requests:</b> could, would, might (increasingly formal)\n<b>Deduction:</b> must (logical certainty), can't (logical impossibility)",
+            ex:"<b>Obligation:</b> All suppliers <i>must</i> comply with our quality standards.\n<b>Recommendation:</b> We <i>should</i> consider renegotiating the contract.\n<b>Deduction:</b> The figures <i>must</i> be incorrect — they don't match the inventory.\n<b>Polite:</b> <i>Would</i> it be possible to arrange a call this week?"
+          },
+          questions:[
+            {t:"The supplier ___ comply with EU lighting standards — it is a legal requirement.",b:"___",opts:["should","must","might","would"],a:1,ok:"✅ 'Must' signals strong obligation — appropriate for legal or non-negotiable requirements. 'Should' would imply a recommendation, which understates the legal imperative.",bad:"❌ Legal requirements demand 'must' — it signals non-negotiable obligation. 'Should' is merely a recommendation."},
+            {t:"These figures ___ be wrong — they contradict everything we saw last quarter.",b:"___",opts:["should","must","would","could"],a:1,ok:"✅ 'Must' here expresses logical deduction — the speaker is reasoning from evidence to a near-certain conclusion. This is a C1 use of 'must' distinct from obligation.",bad:"❌ 'Must' for logical deduction: 'These figures must be wrong' = I am logically certain they are wrong based on evidence. A key C1 distinction."},
+            {t:"___ it be possible to reschedule the board presentation to next Thursday?",b:"___",opts:["Should","Can","Would","Must"],a:2,ok:"✅ 'Would it be possible' is the most formal and polite structure for a request at this level. 'Can' is too informal; 'should' is inappropriate for requests.",bad:"❌ For formal requests at C1 level, 'Would it be possible to...' is the standard. 'Can' is informal; 'should' implies obligation not a request."},
+            {t:"We ___ have prepared a contingency plan — this delay was foreseeable.",b:"___",opts:["should","must","would","might"],a:0,ok:"✅ 'Should have + past participle' expresses criticism of a past action — something that was advisable but did not happen. This is a key C1 modal perfect form.",bad:"❌ 'Should have prepared' = it was advisable but we didn't do it — criticism of a past omission. A key C1 modal perfect form."},
+            {t:"The new distribution model ___ reduce costs significantly, based on our projections.",b:"___",opts:["must","will","should","can"],a:2,ok:"✅ 'Should' here expresses expectation based on evidence — stronger than 'might' but more cautious than 'will'. Appropriate for projected outcomes.",bad:"❌ 'Should reduce' = expected to reduce, based on evidence. It's more cautious than 'will' and appropriate for projections — a nuanced C1 distinction."},
+            {t:"Which modal phrase is most appropriate for a board recommendation?",b:"___",opts:["We must enter the French market.","We could try France maybe.","It is recommended that the board consider entering the French market in Q3.","We should probably go to France."],a:2,ok:"✅ 'It is recommended that the board consider' uses passive voice + subjunctive — the highest register for formal recommendations. 'Consider' (not 'considers') is the correct subjunctive form.",bad:"❌ The most formal option: 'It is recommended that the board consider...' — passive voice, formal opening, and the subjunctive 'consider' (not 'considers'). Classic board-level language."}
+          ]
+        },
+        {
+          num:4, title:"Prepositions in Business Context",
+          meta:"Prepositions · Fixed phrases",
+          rule:{
+            text:"At C1 level, preposition errors are among the most noticeable. These must be learned as <b>fixed combinations</b> with their accompanying words.\n\n<b>Performance:</b> in line with · ahead of · based on · as a result of · in terms of\n<b>Financial:</b> increase by · account for · contribute to · result in · subject to\n<b>Meetings:</b> on behalf of · with respect to · in response to · on the basis of · in favour of",
+            ex:"Results are <b>in line with</b> projections.\nRevenue increased <b>by</b> 12%.\n<b>Based on</b> current pipeline, we forecast Q4 growth.\n<b>In response to</b> your query, I have attached the report."
+          },
+          questions:[
+            {t:"Export revenue increased ___ 18% compared to the same period last year.",b:"___",opts:["of","by","to","in"],a:1,ok:"✅ 'Increased by' — 'by' is used with percentage and amount changes. A very common error: 'increased of' is never correct in English.",bad:"❌ 'Increase by' — by is always used for the amount/percentage of change. Never 'increased of'."},
+            {t:"Our French partner accounts ___ approximately 40% of total export revenue.",b:"___",opts:["for","of","to","with"],a:0,ok:"✅ 'Account for' — this fixed phrase means 'represent' or 'constitute'. Never 'account of' or 'account to'.",bad:"❌ 'Account for' is the fixed phrase: it means 'represent' or 'constitute'. 'Account of' is never correct in this context."},
+            {t:"___ the basis of the latest projections, we are confident in our Q4 target.",b:"___",opts:["In","On","At","By"],a:1,ok:"✅ 'On the basis of' — always 'on', not 'in' or 'at'. A very common preposition error at advanced level.",bad:"❌ The fixed phrase is 'on the basis of' — always 'on'. 'In the basis of' is incorrect."},
+            {t:"The Nordic delay resulted ___ a shortfall of €45K against our annual target.",b:"___",opts:["in","of","to","from"],a:0,ok:"✅ 'Result in' — this means 'cause' or 'lead to'. Compare: 'the result of' (noun) vs 'resulted in' (verb). A common C1 error.",bad:"❌ Verb: 'resulted in' (caused). Noun: 'the result of'. These are different — 'resulted of' is always wrong."},
+            {t:"I am writing ___ behalf of the board to confirm the appointment.",b:"___",opts:["in","on","at","for"],a:1,ok:"✅ 'On behalf of' — always 'on', never 'in behalf of'. Fixed phrase for acting or speaking for someone else.",bad:"❌ The fixed phrase is 'on behalf of' — always 'on'. 'In behalf of' is an error."},
+            {t:"___ terms of market share, the lighting division outperformed all competitors.",b:"___",opts:["At","By","In","On"],a:2,ok:"✅ 'In terms of' — this fixed phrase introduces the dimension you are measuring. Always 'in', never 'by' or 'on'.",bad:"❌ 'In terms of' is the fixed phrase — always 'in'. It introduces the metric or dimension being discussed."},
+            {t:"The budget approval is ___ subject to board ratification at the December meeting.",b:"___",opts:["under","in","still","always"],a:2,ok:"✅ 'Still subject to' — 'still' modifies the status and 'subject to' means conditional on. This is standard formal language for conditional approvals.",bad:"❌ 'Still subject to' is the natural collocation — 'subject to' means 'conditional on', and 'still' signals the condition has not yet been resolved."}
+          ]
+        }
+      ]
+    },
+    {
+      label: "Unit 2: Conditionals",
+      intro: "All four conditional types plus advanced structures — unless, as long as, mixed conditionals — applied to CEO-level scenarios: negotiation, strategy, crisis management.",
+      lessons: [
+        {
+          num:5, title:"1st & 2nd Conditional — Negotiation",
+          meta:"Real vs hypothetical · Deal-making",
+          rule:{
+            text:"<b>1st Conditional</b> → real, likely future scenarios\n<i>If + present simple, will + infinitive</i>\n\n<b>2nd Conditional</b> → hypothetical or unlikely present/future\n<i>If + past simple, would + infinitive</i>\n\n⚠️ Never use 'will' after 'if' in 1st conditional.\n⚠️ 'If I were' — not 'If I was' — is the correct 2nd conditional form.\n\n💼 In negotiation: 1st for real offers, 2nd for hypothetical leverage.",
+            ex:"<b>1st:</b> <i>If you sign today, we will hold the current pricing.</i>\n<b>2nd:</b> <i>If we were to offer exclusivity, we would expect a minimum 3-year commitment.</i>"
+          },
+          questions:[
+            {t:"If you ___ the framework agreement today, we will guarantee delivery within six weeks.",b:"___",opts:["sign","will sign","signed","would sign"],a:0,ok:"✅ 1st conditional: If + present simple ('sign'). The consequence is real and immediate. Never 'will sign' after 'if' in 1st conditional.",bad:"❌ 1st conditional: If + present simple. Never 'will sign' after 'if'. Correct: 'If you sign...'"},
+            {t:"If we ___ to reduce our margin, we would need a guaranteed minimum volume.",b:"___",opts:["were","was","are","will be"],a:0,ok:"✅ 'If we were to reduce' — this is an elevated 2nd conditional form, very common at C1 level. More formal than 'If we reduced'. 'Were to + infinitive' signals a considered hypothetical.",bad:"❌ 'If we were to + infinitive' is a formal C1 variant of the 2nd conditional. More distanced and professional than 'If we reduced'. Never 'was to'."},
+            {t:"The investors ___ more confident if we presented a stronger Q3 pipeline.",b:"___",opts:["will be","would be","are","should be"],a:1,ok:"✅ 2nd conditional: If + past simple → would + infinitive. This is hypothetical — the pipeline is not yet strong enough.",bad:"❌ Hypothetical scenario → 2nd conditional: would + infinitive. 'Would be' signals this is not currently the case."},
+            {t:"If I ___ in your position, I would renegotiate the supplier contract immediately.",b:"___",opts:["am","was","were","be"],a:2,ok:"✅ 'If I were' — always 'were' in 2nd conditional, regardless of person. 'If I was' is considered incorrect in formal written English.",bad:"❌ 2nd conditional: always 'were', not 'was'. 'If I were you' is the rule even in formal written English."},
+            {t:"If the French market ___ as projected, we will allocate additional resources in Q2.",b:"___",opts:["performed","performs","will perform","would perform"],a:1,ok:"✅ 1st conditional: If + present simple ('performs'). This is a real business condition with a planned consequence.",bad:"❌ 1st conditional: If + present simple. 'Performs' (not 'will perform') is the correct form after 'if'."},
+            {t:"Which sentence demonstrates the most sophisticated conditional structure?",b:"___",opts:["If we try harder, we will succeed.","If we were to restructure the distribution model, we would anticipate significant margin improvement.","If we worked harder, we would succeed.","Should we fail, we will reconsider."],a:1,ok:"✅ 'If we were to restructure' uses the formal 'were to + infinitive' structure — a marker of C1 written English. It also uses 'anticipate' and 'margin improvement' appropriately.",bad:"❌ 'If we were to restructure...' is the most sophisticated option — formal conditional ('were to'), precise vocabulary, and appropriate hedging ('anticipate')."}
+          ]
+        },
+        {
+          num:6, title:"3rd & Mixed Conditionals",
+          meta:"Past regret · Mixed time frames",
+          rule:{
+            text:"<b>3rd Conditional</b> → imagining a different past\n<i>If + past perfect, would have + past participle</i>\n\n<b>Mixed Conditional</b> → past cause, present result\n<i>If + past perfect, would + infinitive</i>\n\n💼 Essential for crisis debrief, board accountability, and analysing decisions.",
+            ex:"<b>3rd:</b> <i>If we had anticipated the regulatory timeline, the delay would never have occurred.</i>\n<b>Mixed:</b> <i>If we had entered the Nordic market earlier, we would be the market leader today.</i>"
+          },
+          questions:[
+            {t:"If we ___ the supplier contract earlier, we would have avoided the Q3 shortfall.",b:"___",opts:["renegotiated","had renegotiated","renegotiate","would renegotiate"],a:1,ok:"✅ 3rd conditional: If + past perfect ('had renegotiated'). This imagines a different past outcome. The action did not happen — hence the shortfall.",bad:"❌ 3rd conditional: If + past perfect (had + past participle). 'Had renegotiated' is the correct form."},
+            {t:"If we had entered the French market two years ago, we ___ the lead now.",b:"___",opts:["would have","would hold","had held","will hold"],a:1,ok:"✅ This is a mixed conditional: past perfect in the if-clause (past action) + would + infinitive in the result clause (present consequence). 'Would hold' correctly signals a present result.",bad:"❌ Mixed conditional: If + past perfect → would + infinitive (present result). 'Would hold' — not 'would have held' (which would make it a full 3rd conditional with a past result)."},
+            {t:"The delay would not have occurred if the export team ___ the regulatory requirements.",b:"___",opts:["checked","had checked","would check","checks"],a:1,ok:"✅ 3rd conditional: If + past perfect. 'Had checked' — the team did not check, which caused the delay. The result clause comes first here but the logic is the same.",bad:"❌ 3rd conditional (inverted): the result clause first, then if + past perfect. 'Had checked' is the correct form."},
+            {t:"If the board ___ the expansion budget last year, we would not be in this position today.",b:"___",opts:["approved","hadn't approved","didn't approve","wouldn't approve"],a:1,ok:"✅ Mixed conditional: past cause (hadn't approved — negative past perfect) → present result (would not be). This links a past decision to a current situation.",bad:"❌ Mixed conditional — negative: 'hadn't approved' (past perfect) creates a present consequence. 'Didn't approve' would work in 2nd conditional but not in this mixed structure."},
+            {t:"Which sentence correctly uses a 3rd conditional to address board accountability?",b:"___",opts:["If we acted faster, we would avoid this.","If we had acted on the early warning signs, we would have avoided this entirely.","If we act faster, we will avoid this.","If we would have acted, things would be different."],a:1,ok:"✅ Perfect 3rd conditional: If + past perfect + would have + past participle. This is the appropriate structure for reflecting on past decisions — essential in board-level crisis debriefs.",bad:"❌ 3rd conditional: If + past perfect + would have + past participle. 'If we had acted... would have avoided.' Never 'If we would have acted' — this is always incorrect."},
+            {t:"Rewrite as 3rd conditional: 'We didn't hedge. The exchange rate hurt our margins.'",b:"___",opts:["If we hedge, we will protect margins.","If we had hedged, our margins would not have been affected.","If we hedged, we would protect margins.","If we would hedge, margins would be fine."],a:1,ok:"✅ 'If we had hedged, our margins would not have been affected.' — past perfect in the if-clause, would have + past participle in the result. A real-world C1 application: financial risk management.",bad:"❌ 3rd conditional for past events: If + past perfect + would have + past participle. 'If we had hedged, our margins would not have been affected.'"}
+          ]
+        },
+        {
+          num:7, title:"Unless / As long as / Provided that",
+          meta:"Advanced conditionals · Negotiation",
+          rule:{
+            text:"<b>Unless</b> = if not — strong exclusion\n<b>As long as</b> = on the condition that\n<b>Provided that / Provided</b> = formal conditional (contracts, agreements)\n<b>On condition that</b> = very formal, legal register\n\n💼 These structures are essential in contract negotiation, SLA agreements, and high-stakes client communication.",
+            ex:"We will not renew <b>unless</b> the quality issues are resolved.\nI will sign <b>as long as</b> the exclusivity clause is removed.\nWe can proceed <b>provided that</b> all regulatory approvals are in place.\nWe will extend credit <b>on condition that</b> payment terms are met."
+          },
+          questions:[
+            {t:"We will not extend the partnership ___ the delivery standards improve significantly.",b:"___",opts:["unless","as long as","provided that","if"],a:0,ok:"✅ 'Unless' = if not. 'Will not extend unless' = will only extend if they improve. A strong, non-negotiable position — appropriate in formal partner reviews.",bad:"❌ 'Unless' = if not. 'Will not extend unless X' = will only extend if X happens. The strongest and most direct option."},
+            {t:"I am prepared to waive the penalty clause ___ the full consignment arrives by Friday.",b:"___",opts:["unless","on condition that","as long as","however"],a:2,ok:"✅ 'As long as' signals a single condition attached to a concession — natural and professional in negotiation contexts.",bad:"❌ 'As long as' attaches a condition to a concession — natural negotiation language. 'On condition that' would also work but is more formal/legal."},
+            {t:"We can proceed with the Nordic expansion ___ board approval is obtained by end of month.",b:"___",opts:["unless","however","provided that","as a result"],a:2,ok:"✅ 'Provided that' is the most formal conditional — standard in business plans, contracts, and board communications. Appropriate for this context.",bad:"❌ 'Provided that' is formal conditional language — standard in business proposals and board communications. More formal than 'as long as'."},
+            {t:"The exclusivity agreement will stand ___ minimum annual volumes are met.",b:"___",opts:["unless","as long as","even though","despite"],a:1,ok:"✅ 'As long as' attaches the condition to an ongoing agreement — appropriate for contracts and SLAs where compliance is ongoing.",bad:"❌ 'As long as' is correct for ongoing conditions in agreements — the exclusivity continues provided volumes are maintained."},
+            {t:"Which is most appropriate for a formal contract clause?",b:"___",opts:["If you pay on time, we'll give you a discount.","Payment terms will apply unless stated otherwise.","The discount applies on condition that all invoices are settled within 30 days.","As long as you pay, you get the discount."],a:2,ok:"✅ 'On condition that' is the most formal register — standard in contract language. Combined with precise vocabulary ('invoices settled'), this is appropriate for legal documents.",bad:"❌ 'On condition that' is the most formal register — used in contracts and legal documents. Combined with 'invoices settled within 30 days', this is appropriate contract language."}
+          ]
+        }
+      ]
+    },
+    {
+      label: "Unit 3: Presenting & Reporting",
+      intro: "The language of presenting results, describing trends, forecasting, and discussing financial performance — built for board meetings, client updates, and investor calls.",
+      lessons: [
+        {
+          num:8, title:"Financial Vocabulary in Context",
+          meta:"Revenue · KPIs · Variance · Export finance",
+          rule:{
+            text:"<b>Core financial terms you must use accurately:</b>\n\n• <b>Revenue / Turnover</b> — total income before costs\n• <b>EBITDA</b> — earnings before interest, taxes, depreciation, amortisation\n• <b>Variance</b> — difference between planned and actual\n• <b>YTD / YoY / QoQ</b> — year to date / year on year / quarter on quarter\n• <b>Pipeline</b> — total value of deals in progress\n• <b>Hedging</b> — protecting against currency or price risk\n• <b>Incoterms</b> — international trade delivery terms (DDP, CIF, FOB)",
+            ex:"Export revenue is up <b>6% YoY</b>, though there is a <b>variance</b> of €45K against target.\nOur <b>EBITDA</b> margin has improved <b>QoQ</b> following supplier renegotiation.\nWe are <b>hedging</b> against EUR/PLN volatility on all Nordic contracts."
+          },
+          questions:[
+            {t:"There was a 9% ___ between our Q2 forecast and actual export revenue.",b:"___",opts:["variable","variance","variety","variation"],a:1,ok:"✅ 'Variance' is the precise financial term for the difference between planned and actual results. 'Variation' and 'variable' have different meanings in financial English.",bad:"❌ 'Variance' is the correct financial term — the difference between planned and actual figures. Not 'variation' (too general) or 'variable' (an adjective)."},
+            {t:"Export sales ___ approximately 35% of our total annual revenue.",b:"___",opts:["make","account for","consist","represent of"],a:1,ok:"✅ 'Account for' is the precise phrase for expressing what a figure represents as a proportion. 'Represent' also works but 'account for' is more common in financial reporting.",bad:"❌ 'Account for' is the correct financial English phrase for proportional representation. 'Make' is too informal; 'represent of' is grammatically incorrect."},
+            {t:"We are ___ against EUR/PLN exchange rate volatility on all long-term contracts.",b:"___",opts:["hedging","insuring","covering","protecting from"],a:0,ok:"✅ 'Hedging' is the precise financial term for managing currency or price risk through financial instruments. It is not interchangeable with 'insuring' in this context.",bad:"❌ 'Hedging' is the specific financial term for managing exposure to currency or commodity risk. It is not simply 'insuring' or 'protecting'."},
+            {t:"The deal was agreed on DDP terms — which means:",b:"___",opts:["The client pays all import duties on arrival","We cover all costs and duties to the delivery point","The cost is split 50/50","The client arranges all shipping"],a:1,ok:"✅ DDP = Delivered Duty Paid — the seller covers all costs including import duties to the named destination. One of the key Incoterms at C1 business English level.",bad:"❌ DDP (Delivered Duty Paid) means the seller bears all costs and risks to the delivery point, including import duties. The buyer has minimum responsibility."},
+            {t:"YTD export sales are tracking ___ target by approximately 8%.",b:"___",opts:["above","over","ahead","beyond"],a:0,ok:"✅ 'Above target' is the standard phrase in financial reporting. 'Ahead of target' also works but 'ahead' is typically used with time ('ahead of schedule'), while 'above' is used with figures.",bad:"❌ 'Above target' is the standard financial expression. 'Ahead of target' is also acceptable. 'Over' and 'beyond' are less precise in this context."},
+            {t:"Which sentence correctly uses financial vocabulary in a board context?",b:"___",opts:["We made more money than last year.","Revenue is up but costs also went up.","EBITDA improved by 14% YoY, driven by a reduction in OPEX following the restructure.","We did well in Q3 especially in export."],a:2,ok:"✅ This sentence uses EBITDA, YoY, OPEX, 'driven by', and nominalisation ('reduction in OPEX') — all markers of C1 financial reporting language appropriate for a board audience.",bad:"❌ The correct answer uses EBITDA, YoY, OPEX, and 'driven by' — all hallmarks of C1 financial reporting. Board communication requires this level of precision."}
+          ]
+        },
+        {
+          num:9, title:"Trend Language & Presenting Results",
+          meta:"Graph vocabulary · Past simple vs Present perfect",
+          rule:{
+            text:"<b>Trend verbs (upward):</b> rise, increase, grow, climb, surge, rebound, recover\n<b>Trend verbs (downward):</b> fall, decline, decrease, drop, dip, contract, plummet\n<b>Stable:</b> level off, plateau, remain stable, hold steady\n\n<b>Tense rule:</b>\n• Past simple → completed trend: <i>Revenue fell 12% in Q2.</i>\n• Present perfect → ongoing trend: <i>Revenue has fallen since March.</i>\n\n<b>Cause & effect:</b> driven by · attributable to · as a result of · underpinned by · compounded by",
+            ex:"Export revenue <b>surged</b> by 22% YoY, <b>driven by</b> strong performance in the French market.\nMargins <b>have contracted</b> since Q1, <b>attributable to</b> rising logistics costs.\nThe share price <b>rebounded</b> sharply following the board announcement."
+          },
+          questions:[
+            {t:"Export margins ___ steadily since the new supplier agreement was signed in March.",b:"___",opts:["improved","have improved","improve","had improved"],a:1,ok:"✅ Present perfect ('have improved') — the trend started in March and continues to the present. 'Since' is a signal word for present perfect.",bad:"❌ 'Since March' signals a trend that started in the past and continues now → present perfect: 'have improved'."},
+            {t:"Revenue ___ sharply in Q3 before recovering in the final quarter of the year.",b:"___",opts:["has fallen","falls","fell","had fallen"],a:2,ok:"✅ Past simple ('fell') — completed action within a specific time frame (Q3, then recovery). Both events are finished, so we use past simple.",bad:"❌ Q3 is finished → past simple: 'fell'. Present perfect would imply the fall is ongoing, which contradicts the recovery mentioned."},
+            {t:"The margin improvement is ___ a reduction in logistics costs across all European routes.",b:"___",opts:["because","attributable to","driven by","as a result"],a:1,ok:"✅ 'Attributable to' is the most precise and formal cause phrase for reporting — it assigns credit or blame clearly. 'Driven by' also works but 'attributable to' is stronger for formal reports.",bad:"❌ 'Attributable to' is the precise formal phrase for assigning cause in financial reporting. More formal than 'because of' and more specific than 'as a result of'."},
+            {t:"After a strong Q2, growth ___ in Q3 as the market absorbed the new pricing structure.",b:"___",opts:["levelled off","levelled out","plateaued","stabilised"],a:2,ok:"✅ 'Plateaued' is the most precise C1 term for when growth stops temporarily at a high point before resuming or declining. 'Levelled off' is also acceptable but less precise.",bad:"❌ 'Plateaued' means growth reached a high point and stopped temporarily — the most precise term for this specific pattern. 'Levelled off' is acceptable but less vivid."},
+            {t:"Which sentence best describes a trend for a board presentation?",b:"___",opts:["Sales went up a lot in France.","The French market did really well.","French export revenue surged 34% YoY, underpinned by the new distribution partnership and strong Q4 demand.","France was our best market and sales increased."],a:2,ok:"✅ This sentence uses: surge (strong verb), YoY (precision), 'underpinned by' (formal cause), and identifies two specific drivers. This is C1 board presentation language.",bad:"❌ The correct answer uses 'surged' (precise trend verb), 'YoY' (financial abbreviation), and 'underpinned by' (formal cause phrase) — all hallmarks of C1 results presentation."},
+            {t:"Rise vs Raise — choose the correct sentence:",b:"___",opts:["We raised prices last year and they rose by 8%.","We risen prices and they rised.","Prices were raised by 8% and they raised sharply.","The market raised but we rose our prices."],a:0,ok:"✅ 'Raised' (transitive — we raised something) and 'rose' (intransitive — prices rose on their own). This is one of the most common C1-level errors in financial English.",bad:"❌ 'Raise' is transitive (raise something): We raised prices. 'Rise' is intransitive (no object): Prices rose. This is a classic C1 distinction."}
+          ]
+        },
+        {
+          num:10, title:"Indirect Questions — Client & Board Meetings",
+          meta:"Diplomacy · Precision · C1 pragmatics",
+          rule:{
+            text:"Indirect questions are a key marker of <b>professional sophistication</b> at C1 level. They signal diplomacy, emotional intelligence, and authority.\n\n<b>Rule:</b> After the indirect opener, use <b>statement word order</b> (subject + verb) — not question word order.\n\n<b>Common openers:</b>\n• I'd like to understand…\n• Could you clarify…\n• I was wondering whether…\n• Would you be in a position to…\n• I'd be grateful if you could tell me…",
+            ex:"Direct: <i>What is your budget?</i>\nIndirect: <i>I was wondering whether you might be in a position to share an indication of the budget at this stage.</i>\n\nDirect: <i>Why did Q2 underperform?</i>\nIndirect: <i>I'd be interested to understand what factors contributed to the Q2 underperformance.</i>"
+          },
+          questions:[
+            {t:"Transform: 'When will you make a decision?' → indirect:",b:"___",opts:["I'd like to know when will you make a decision.","Could you tell me when you will make a decision?","I wonder when will you decide?","I ask when you make a decision."],a:1,ok:"✅ 'Could you tell me when you will make a decision?' — statement word order after the opener ('when you will' not 'when will you'). Never invert subject and verb after an indirect opener.",bad:"❌ After an indirect opener, use statement word order: 'when you will make' not 'when will you make'. Never invert in indirect questions."},
+            {t:"Which is the most diplomatically sophisticated way to ask about the competitor offer?",b:"___",opts:["How much is the competing offer?","I was wondering whether you might be able to share an indication of the competing offer.","Can you tell me the competing offer?","What's the other offer?"],a:1,ok:"✅ This uses three layers of diplomacy: 'I was wondering' (past tense opener), 'might be able to' (double modal hedge), and 'an indication of' (softened ask). Classic C1 professional language.",bad:"❌ The most diplomatic option uses 'I was wondering' + 'might be able to' + 'an indication of' — three hedging layers that signal professional sophistication."},
+            {t:"I'd be grateful if you could clarify ___ the board has approved the revised budget.",b:"___",opts:["that","whether","if that","which"],a:1,ok:"✅ For yes/no indirect questions, use 'whether' (formal) or 'if' (less formal). 'Whether' is always preferred in formal written English.",bad:"❌ For yes/no indirect questions, use 'whether' in formal contexts — more precise and appropriate than 'if' in written professional English."},
+            {t:"I'd like to understand ___ the Q2 shortfall was primarily attributable to logistics costs.",b:"___",opts:["that","whether","what","how"],a:1,ok:"✅ 'Whether' introduces a yes/no indirect question — was it primarily logistics costs, or not? This is the correct form for this type of diplomatic query.",bad:"❌ 'Whether' introduces a binary (yes/no) indirect question — asking for confirmation or denial. 'What' would change the meaning."},
+            {t:"Which indirect question is most appropriate to open a board Q&A?",b:"___",opts:["Does anyone have questions?","Who wants to ask something?","I would welcome any questions or observations the board may wish to raise at this juncture.","Any questions?"],a:2,ok:"✅ This uses: 'I would welcome' (formal invitation), 'observations' (elevated vocabulary), 'may wish to raise' (indirect), and 'at this juncture' (formal time marker). This is C1 board register.",bad:"❌ 'I would welcome any questions or observations the board may wish to raise at this juncture' is the most formal and appropriate — elevated vocabulary, indirect phrasing, and professional tone."}
+          ]
+        }
+      ]
+    },
+    {
+      label: "Unit 4: High-Stakes Scenarios",
+      intro: "Gerunds & infinitives, linking words, and integrated language from all previous units — applied to the most demanding CEO-level scenarios: board presentations, crisis management, and client negotiations.",
+      lessons: [
+        {
+          num:11, title:"Gerunds & Infinitives at C1 Level",
+          meta:"Advanced verb patterns · Formal context",
+          rule:{
+            text:"At C1 level, gerund/infinitive choice is about <b>meaning precision</b> as much as grammar.\n\n<b>Key verb patterns:</b>\n• <b>Verbs + gerund:</b> consider, recommend, suggest, avoid, involve, risk, anticipate\n• <b>Verbs + infinitive:</b> decide, plan, intend, aim, expect, agree, refuse, fail\n• <b>Meaning change:</b> stop to do (pause for) vs stop doing (cease) | remember to do (future) vs remember doing (past)\n• <b>After prepositions:</b> always gerund",
+            ex:"We are considering <b>restructuring</b> the distribution network. (gerund)\nWe intend <b>to enter</b> the Nordic market in Q3. (infinitive)\nWe stopped <b>working</b> with that supplier — quality issues. (stopped the activity)\nI stopped <b>to review</b> the contract before signing. (paused in order to)"
+          },
+          questions:[
+            {t:"The board is considering ___ the European distribution model entirely.",b:"___",opts:["to restructure","restructure","restructuring","restructured"],a:2,ok:"✅ 'Consider' always takes a gerund: 'considering restructuring'. At C1 level this is a precision point — 'considering to restructure' is a common advanced learner error.",bad:"❌ 'Consider' takes a gerund (-ing), never an infinitive. 'Considering restructuring' is the only correct form."},
+            {t:"We intend ___ the Nordic market before the end of the financial year.",b:"___",opts:["entering","enter","to enter","having entered"],a:2,ok:"✅ 'Intend' takes an infinitive: 'intend to enter'. Not a gerund — a common confusion with 'plan' (which also takes infinitive) and 'consider' (gerund).",bad:"❌ 'Intend' takes an infinitive: 'intend to enter'. Unlike 'consider' or 'recommend' which take gerunds."},
+            {t:"I recommend ___ the contract terms before the Q4 deadline.",b:"___",opts:["to revisit","revisit","revisiting","have revisited"],a:2,ok:"✅ 'Recommend' takes a gerund: 'recommend revisiting'. 'Recommend to revisit' is a very common C1-level error.",bad:"❌ 'Recommend' takes a gerund: 'recommend revisiting'. 'Recommend to revisit' is incorrect — a very common advanced learner error."},
+            {t:"We stopped ___ with that supplier after the third quality failure.",b:"___",opts:["to work","working","work","having worked"],a:1,ok:"✅ 'Stopped working' = ceased the activity (permanently ended the relationship). 'Stopped to work' would mean 'paused in order to work' — a completely different meaning.",bad:"❌ 'Stop + gerund' = cease an activity permanently. 'Stop + infinitive' = pause in order to do something. 'Stopped working with' = ended the relationship."},
+            {t:"Without ___ the Q4 targets, we cannot justify the budget increase.",b:"___",opts:["to meet","meeting","met","meet"],a:1,ok:"✅ After the preposition 'without', always use a gerund (-ing). 'Without meeting' — this is an absolute rule in English.",bad:"❌ After any preposition ('without', 'before', 'after', 'on', 'in'), always use a gerund. 'Without meeting' is the only correct form."},
+            {t:"Which sentence correctly uses the gerund/infinitive distinction for meaning?",b:"___",opts:["We remembered signing the contract before the deadline.","We remembered to sign the contract before the deadline.","We stopped to use that supplier.","We considered to enter France."],a:1,ok:"✅ 'Remembered to sign' = remembered that we needed to sign (future-oriented action). 'Remembered signing' = recalled the memory of signing (past event). This is a key C1 meaning distinction.",bad:"❌ 'Remembered to sign' = remembered that it needed to be done (prospective). 'Remembered signing' = recalled the past event. 'Remembered to sign' is the correct meaning here — a prospective obligation."}
+          ]
+        },
+        {
+          num:12, title:"Linking Words — Argument & Persuasion",
+          meta:"Contrast · Cause & effect · Concession",
+          rule:{
+            text:"<b>Contrast:</b> However (new sentence) · Although/Even though (same sentence) · Despite/In spite of (+ noun/-ing) · Whereas (direct comparison)\n\n<b>Cause & Effect:</b> Therefore/Consequently (new sentence) · Due to/Owing to (+ noun) · Because (+ clause) · Attributable to · Underpinned by\n\n<b>Concession (C1 precision):</b> Nevertheless · Notwithstanding · Albeit · While acknowledging that\n\n💼 Concession words signal intellectual rigour — essential in board communication.",
+            ex:"<b>Contrast:</b> <i>The market is competitive. However, we have a clear structural advantage.</i>\n<b>Cause:</b> <i>Margins improved owing to a renegotiation of supplier contracts.</i>\n<b>Concession:</b> <i>Notwithstanding the Q2 shortfall, the underlying business fundamentals remain strong.</i>"
+          },
+          questions:[
+            {t:"___ the Q2 shortfall, the underlying business fundamentals remain strong.",b:"___",opts:["Although","Notwithstanding","However","Because"],a:1,ok:"✅ 'Notwithstanding' is a high-register concession word — it acknowledges a negative fact while asserting a stronger positive. Standard in board communications and financial reports.",bad:"❌ 'Notwithstanding' is the most formal concession word — it acknowledges a fact while overriding it. Board-level language. 'Despite' is similar but slightly less formal."},
+            {t:"The Nordic launch was delayed. ___, the French market delivered a record quarter.",b:"___",opts:["Despite","Although","Nevertheless","Owing to"],a:2,ok:"✅ 'Nevertheless' connects two separate sentences — it contrasts and concedes simultaneously. More formal than 'however' and appropriate for written reports.",bad:"❌ 'Nevertheless' connects two sentences in formal writing — more elevated than 'however'. It concedes the negative and then asserts the positive."},
+            {t:"___ being a relatively new entrant, Simon Lighting has captured 12% of the Nordic market.",b:"___",opts:["However","Despite","Although","Whereas"],a:1,ok:"✅ 'Despite + gerund (-ing)' — 'despite being'. After 'despite', always use a noun or gerund, never a full clause with a conjugated verb.",bad:"❌ 'Despite + gerund (-ing)': 'Despite being a new entrant'. After 'despite', use noun or -ing — never a full clause."},
+            {t:"The margin improvement is ___ a renegotiation of supplier contracts across all European markets.",b:"___",opts:["because","attributable to","as a result","owing"],a:1,ok:"✅ 'Attributable to' is the most precise formal cause phrase. 'Attributable to a renegotiation' — note the noun phrase after 'to', not a full clause.",bad:"❌ 'Attributable to' assigns cause formally and precisely — standard in financial reports. Note: always followed by a noun or noun phrase, not a clause."},
+            {t:"___ the German market grew by 15%, the French division contracted by 4%.",b:"___",opts:["However","Despite","Whereas","Although"],a:2,ok:"✅ 'Whereas' introduces a direct contrast between two parallel facts — it is used when comparing two simultaneous but contrasting situations. More precise than 'while' in formal writing.",bad:"❌ 'Whereas' creates a direct parallel contrast — ideal for comparing two simultaneous but opposite trends. More formal and precise than 'while'."},
+            {t:"Which sentence uses a C1 concession structure correctly?",b:"___",opts:["Even though sales are good but costs are up.","Albeit a challenging quarter, results remain within acceptable parameters.","The results are good, however the costs are bad.","Despite we had problems, we survived."],a:1,ok:"✅ 'Albeit' is a C1 concession word meaning 'even though it is'. 'Albeit a challenging quarter' — note it is followed by a noun phrase, not a full clause. Board-level precision.",bad:"❌ 'Albeit' is a high-register concession word — 'albeit a challenging quarter' = even though it was a challenging quarter. Followed by a noun phrase, not a full clause. C1 board language."}
+          ]
+        },
+        {
+          num:13, title:"Integrated Revision — CEO Scenarios",
+          meta:"All language · High-pressure context",
+          rule:{
+            text:"🏆 FINAL UNIT — No grammar focus. This lesson tests your ability to select the correct language across ALL areas covered:\n\n• Register & Passive Voice\n• Modal Verbs\n• Conditionals (1st / 2nd / 3rd / Mixed)\n• Financial Vocabulary\n• Indirect Questions\n• Linking Words\n• Trend Language\n\nAll questions are set in real CEO-level scenarios: board meetings, client calls, and crisis management.",
+            ex:"The standard expected here is the language of a confident, articulate C1 speaker who leads international business conversations with precision and authority."
+          },
+          questions:[
+            {t:"Board question: 'What steps are you taking on the Q2 shortfall?' Best response opening:",b:"___",opts:["Well, it wasn't great, but…","I'd like to address that directly. The Q2 variance is attributable to two structural factors which have since been resolved.","We had problems but we fixed them.","The shortfall happened because of logistics."],a:1,ok:"✅ This response: takes ownership ('address that directly'), uses precise financial language ('variance', 'attributable to'), and signals resolution. It is the C1 standard for board accountability.",bad:"❌ The strongest response uses 'address that directly', 'variance', 'attributable to', and 'structural factors' — all C1 board-level language. It owns the issue and immediately frames a resolution."},
+            {t:"Supplier crisis — you need to ask diplomatically when delivery will be confirmed:",b:"___",opts:["When can you deliver?","I need a delivery date now.","I'd be grateful if you could confirm at your earliest convenience whether a firm delivery date can be provided.","Can you tell me the delivery date?"],a:2,ok:"✅ This uses: 'I'd be grateful if' (formal request), 'at your earliest convenience' (polite urgency), 'whether... can be provided' (indirect passive). Maximum diplomacy under pressure.",bad:"❌ The diplomatic option: 'I'd be grateful if you could confirm at your earliest convenience whether a firm delivery date can be provided.' — formal request + passive indirect question."},
+            {t:"Results presentation: revenues grew in France despite a difficult market. Choose the best sentence:",b:"___",opts:["France did well even though it was hard.","French revenues increased nonetheless.","Notwithstanding challenging market conditions, the French division delivered revenue growth of 18% YoY.","Even though France was difficult, revenue grew."],a:2,ok:"✅ 'Notwithstanding' (formal concession) + 'challenging market conditions' (noun phrase) + 'delivered' (strong verb) + '18% YoY' (precise data). This is C1 presentation language.",bad:"❌ 'Notwithstanding challenging market conditions' + specific data (18% YoY) + 'delivered' = C1 board presentation standard. Precise, formal, and compelling."},
+            {t:"If we ___ the Nordic market earlier, we would be the market leader today.",b:"___",opts:["entered","had entered","enter","would have entered"],a:1,ok:"✅ Mixed conditional: past perfect in the if-clause (had entered) + would + infinitive in the result clause (would be today). The present consequence of a past decision.",bad:"❌ Mixed conditional: If + past perfect (had entered) → would + infinitive (would be today). Past cause, present consequence. A key C1 structure."},
+            {t:"The board ___ have been informed earlier — this delay was entirely foreseeable.",b:"___",opts:["should","must","would","could"],a:0,ok:"✅ 'Should have been informed' = past criticism — it was the right thing to do but it didn't happen. This is the modal perfect for criticising past omissions.",bad:"❌ 'Should have + past participle' = it was the right/advisable thing to do but it didn't happen. The modal perfect of criticism/regret. Essential for board accountability discussions."},
+            {t:"Which sentence correctly integrates passive voice, financial vocabulary, and a concession?",b:"___",opts:["Despite lower margins, we still made money.","The reduction in margins is a problem but we survived.","Notwithstanding margin compression of 3%, the annual EBITDA target has been exceeded by €240K.","Even though margins fell, EBITDA went up."],a:2,ok:"✅ This sentence integrates: 'Notwithstanding' (C1 concession), 'margin compression' (financial nominalisation), 'has been exceeded' (passive voice, present perfect), and '€240K' (precision). Perfect C1 integration.",bad:"❌ The correct answer integrates: 'notwithstanding' (concession), 'margin compression' (financial nominalisation), 'has been exceeded' (passive present perfect), and specific data. All C1 hallmarks in one sentence."}
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+let currentUnit=0, currentLesson=null, currentQ=0, score=0, answered=false;
+const done={};
+
+function getAllLessons(){return data.units.reduce((a,u)=>a.concat(u.lessons),[]);}
+
+function renderUnitTabs(){
+  const t=document.getElementById('unit-tabs');
+  t.innerHTML='';
+  data.units.forEach((u,i)=>{
+    const b=document.createElement('button');
+    b.className='unit-tab'+(i===currentUnit?' active':'');
+    b.textContent=u.label;
+    b.onclick=()=>{currentUnit=i;renderUnitTabs();renderLessons();};
+    t.appendChild(b);
+  });
+}
+
+function renderLessons(){
+  const u=data.units[currentUnit];
+  document.getElementById('unit-intro').innerHTML=`<div class="unit-intro-title">${u.label}</div><div class="unit-intro-desc">${u.intro}</div>`;
+  const l=document.getElementById('lesson-list');
+  l.innerHTML='';
+  u.lessons.forEach((lesson,i)=>{
+    const k=currentUnit+'-'+i;
+    const c=document.createElement('div');
+    c.className='lesson-card'+(done[k]?' done':'');
+    c.innerHTML=`<div class="lc-header"><div class="lc-num">${lesson.num}</div><div class="lc-info"><div class="lc-title">${lesson.title}</div><div class="lc-meta">${lesson.meta} · ${lesson.questions.length} questions</div></div><span class="lc-badge ${done[k]?'lc-done':'lc-todo'}">${done[k]?'✓ Done':'Start →'}</span></div>`;
+    c.onclick=()=>startLesson(i);
+    l.appendChild(c);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=getAllLessons().length;
+  const n=Object.keys(done).length;
+  document.getElementById('prog-bar').style.width=Math.round((n/total)*100)+'%';
+}
+
+function startLesson(idx){
+  currentLesson=idx;
+  const lesson=data.units[currentUnit].lessons[idx];
+  currentQ=0;score=0;answered=false;
+  document.getElementById('lv-title').textContent=lesson.title;
+  document.getElementById('rule-text').innerHTML=lesson.rule.text.replace(/\n/g,'<br>');
+  document.getElementById('rule-ex').innerHTML=lesson.rule.ex.replace(/\n/g,'<br>');
+  document.getElementById('rule-box').style.display='block';
+  document.getElementById('home-view').style.display='none';
+  document.getElementById('lesson-view').classList.add('visible');
+  renderQ();
+}
+
+function renderQ(){
+  const lesson=data.units[currentUnit].lessons[currentLesson];
+  if(currentQ>=lesson.questions.length){showScore();return;}
+  const q=lesson.questions[currentQ];
+  answered=false;
+  document.getElementById('q-counter').textContent='Question '+(currentQ+1)+' of '+lesson.questions.length;
+  const area=document.getElementById('q-area');
+  area.innerHTML=`<div class="q-card"><div class="q-text">${q.t.replace(q.b,'<span class="blank">'+q.b+'</span>')}</div><div class="opts" id="opts"></div><div class="fb" id="fb"></div></div><button class="next-btn" id="nxt" onclick="nextQ()">${currentQ<lesson.questions.length-1?'Next question →':'See results →'}</button>`;
+  const opts=document.getElementById('opts');
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=o;
+    b.onclick=()=>checkAns(i,q);
+    opts.appendChild(b);
+  });
+}
+
+function checkAns(i,q){
+  if(answered)return;answered=true;
+  document.querySelectorAll('.opt').forEach((b,idx)=>{
+    b.classList.add('disabled');
+    if(idx===q.a)b.classList.add('correct');
+    else if(idx===i&&i!==q.a)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb');
+  fb.classList.add('show');
+  if(i===q.a){score++;fb.classList.add('ok');fb.textContent=q.ok;}
+  else{fb.classList.add('bad');fb.textContent=q.bad;}
+  document.getElementById('nxt').classList.add('show');
+}
+
+function nextQ(){currentQ++;renderQ();}
+
+function showScore(){
+  const lesson=data.units[currentUnit].lessons[currentLesson];
+  const total=lesson.questions.length;
+  const pct=Math.round((score/total)*100);
+  const k=currentUnit+'-'+currentLesson;
+  if(pct>=70)done[k]=true;
+  updateProgress();renderLessons();
+  let msg=pct===100?'🏆 Perfect. This is exactly the standard expected at board level. You\'re ready.':pct>=80?'💪 Strong performance. Focus on the questions you missed and you\'ll reach C1 fluency consistently.':pct>=60?'📚 Good effort. Review the grammar rule and retry — accuracy at this level requires precision.':'🔄 This is challenging material. Read the rule carefully, then retry. C1 takes consistent practice.';
+  document.getElementById('q-area').innerHTML=`<div class="score-wrap"><div class="score-pct">${pct}%</div><div class="score-sub">${score} / ${total} correct</div><div class="score-msg">${msg}</div><button class="score-retry" onclick="startLesson(${currentLesson})">🔄 Retry lesson</button><button class="score-home" onclick="showHome()">← Back to menu</button></div>`;
+  document.getElementById('q-counter').textContent='';
+  document.getElementById('rule-box').style.display='none';
+}
+
+function showHome(){
+  document.getElementById('lesson-view').classList.remove('visible');
+  document.getElementById('home-view').style.display='block';
+  document.getElementById('rule-box').style.display='block';
+}
+
+renderUnitTabs();
+renderLessons();
+</script>
+</body>
+</html>
